@@ -12,17 +12,20 @@ import { categories, searchTools, tools } from './tools/registry'
 import { HeroDemo } from './HeroDemo'
 import { TileArt, tileSize } from './tiles'
 import {
+  ArrowRight,
   ArrowUpRight,
-  Check,
   ChevronLeft,
   ChevronRight,
+  Check,
   CircleHelp,
+  Copy,
   Globe,
   Grid2X2,
   Info,
-  LockKeyhole,
+  Lock,
+  Menu,
   Search,
-  ShieldCheck,
+  Shield,
   Sparkles,
   X,
   Zap,
@@ -30,6 +33,7 @@ import {
 
 const REPO = 'https://github.com/nur12islam/Toolbox'
 const DARKI = 'https://me.darki.online'
+
 const steps = [
   {
     n: 1,
@@ -50,7 +54,7 @@ const steps = [
 
 const stagger = (index: number) => ({ '--i': index }) as CSSProperties
 
-/** Category filter. A duplicate "active" row is clipped to the selected chip, so one crimson pill slides between chips. */
+/** Category filter with keyboard navigation */
 function CategoryTabs({
   value,
   onChange,
@@ -59,30 +63,8 @@ function CategoryTabs({
   onChange: (category: string) => void
 }) {
   const trackRef = useRef<HTMLDivElement>(null)
-  const [animate, setAnimate] = useState(false)
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
-  useLayoutEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-    const measure = () => {
-      const chip = track.querySelector<HTMLElement>('[data-selected="true"]')
-      if (!chip) return
-      track.style.setProperty('--cl', `${chip.offsetLeft - 3}px`)
-      track.style.setProperty(
-        '--cr',
-        `${track.offsetWidth - chip.offsetLeft - chip.offsetWidth - 3}px`,
-      )
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(track)
-    void document.fonts?.ready.then(measure)
-    const frame = requestAnimationFrame(() => setAnimate(true))
-    return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [value])
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, category: string) => {
     const catArray = categories
     const idx = catArray.indexOf(category)
@@ -93,103 +75,89 @@ function CategoryTabs({
       const nextIdx = (idx + dir + catArray.length) % catArray.length
       const nextCat = catArray[nextIdx]
       onChange(nextCat)
-      // Focus the next button
       setTimeout(() => chipRefs.current.get(nextCat)?.focus(), 0)
     }
   }
+
   return (
-    <div className="category-scroller">
-      <div className="category-track" ref={trackRef}>
-        <div className="category-list" role="group" aria-label="Filter tools by category">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="category"
-              aria-pressed={value === c}
-              data-selected={value === c}
-              onClick={() => onChange(c)}
-              onKeyDown={(e) => handleKeyDown(e, c)}
-              ref={(el) => { if (el) chipRefs.current.set(c, el); }}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <div className={animate ? 'category-list on anim' : 'category-list on'} aria-hidden="true">
-          {categories.map((c) => (
-            <span key={c} className="category">
-              {c}
-            </span>
-          ))}
-        </div>
-      </div>
+    <div className="category-tabs" role="group" aria-label="Filter tools by category">
+      {categories.map((c) => (
+        <button
+          key={c}
+          type="button"
+          className={`category-tab ${value === c ? 'active' : ''}`}
+          aria-pressed={value === c}
+          onClick={() => onChange(c)}
+          onKeyDown={(e) => handleKeyDown(e, c)}
+          ref={(el) => { if (el) chipRefs.current.set(c, el); }}
+        >
+          {c}
+        </button>
+      ))}
     </div>
   )
 }
 
 function ToolSkeleton() {
   return (
-    <div className="tool-skeleton" role="status">
-      <span aria-hidden="true" />
-      <span aria-hidden="true" />
-      <span className="sr-only">Loading tool…</span>
+    <div className="tool-skeleton" role="status" aria-label="Loading tool">
+      <div aria-hidden="true" />
+      <div aria-hidden="true" />
     </div>
   )
 }
 
 function Footer({ onHome, onAbout }: { onHome: () => void; onAbout: () => void }) {
+  const year = new Date().getFullYear()
   return (
     <footer className="footer">
       <div className="footer-grid">
-        <div>
+        <div className="footer-brand">
           <button className="brand" onClick={onHome} aria-label="ToolBox Online home">
             <span className="brand-mark" aria-hidden="true">
-              <Grid2X2 size={18} />
+              <Grid2X2 size={22} />
             </span>
-            <span>
-              ToolBox<span className="brand-light"> Online</span>
-            </span>
+            <span>ToolBox<span className="text-muted"> Online</span></span>
           </button>
-          <p className="tag">
+          <p className="footer-tagline">
             Free tools for students and creators. Simple, fast and private. Everything runs in your
             browser.
           </p>
         </div>
         <div>
-          <h4>Explore</h4>
+          <h4 className="footer-title">Explore</h4>
           <div className="footer-links">
-            <button onClick={onHome} aria-label="View all tools">All tools</button>
-            <button onClick={onAbout} aria-label="Learn about ToolBox Online">About</button>
-            <a href={REPO} target="_blank" rel="noreferrer" aria-label="View ToolBox Online on GitHub">
-              GitHub <ArrowUpRight size={13} aria-hidden="true" />
+            <button onClick={onHome}>All tools</button>
+            <button onClick={onAbout}>About</button>
+            <a href={REPO} target="_blank" rel="noreferrer">
+              GitHub <ArrowUpRight size={14} />
             </a>
           </div>
         </div>
         <div>
-          <h4>Project</h4>
+          <h4 className="footer-title">Project</h4>
           <div className="footer-links">
-            <a href={`${REPO}/issues`} target="_blank" rel="noreferrer" aria-label="Report an issue on GitHub">
+            <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">
               Report an issue
             </a>
-            <a href={REPO} target="_blank" rel="noreferrer" aria-label="Contribute to ToolBox Online">
+            <a href={REPO} target="_blank" rel="noreferrer">
               Contribute
             </a>
-            <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer" aria-label="View MIT License">
+            <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
               MIT License
             </a>
           </div>
         </div>
       </div>
-      <div className="footer-credit glass">
-        <span>Created by</span>
-        <a href={DARKI} target="_blank" rel="noreferrer">
-          DARKI 🌐 me.darki.online <ArrowUpRight size={14} />
-        </a>
-      </div>
+      <div className="footer-divider" />
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} ToolBox Online · Open source</span>
-        <span>Useful by design. Private by default.</span>
+        <span>© {year} ToolBox Online · Open source</span>
+        <span className="footer-credit">
+          Created by
+          <a href={DARKI} target="_blank" rel="noreferrer">
+            DARKI 🌐 <ArrowUpRight size={12} />
+          </a>
+        </span>
       </div>
     </footer>
   )
@@ -197,7 +165,6 @@ function Footer({ onHome, onAbout }: { onHome: () => void; onAbout: () => void }
 
 type Route = { page: string; active: string }
 
-/** Pure hash → route mapping, so the initial state needs no effect. */
 function parseRoute(hash: string): Route {
   if (hash === '#/about') return { page: 'about', active: '' }
   if (hash.startsWith('#/tool/')) {
@@ -213,15 +180,6 @@ type TransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> }
 }
 
-/** Gives a tool card's icon the shared view-transition name so it morphs into the tool page icon. */
-const nameCardIcon = (id?: string) => {
-  if (!id) return
-  document
-    .querySelector<HTMLElement>(`[data-tool="${id}"] .card-icon`)
-    ?.style.setProperty('view-transition-name', 'tool-icon')
-}
-
-/** Runs a navigation inside a View Transition when the browser supports it (instant otherwise). */
 function withTransition(update: () => void, from?: string, to?: string) {
   const doc = document as TransitionDocument
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -229,10 +187,16 @@ function withTransition(update: () => void, from?: string, to?: string) {
     update()
     return
   }
-  nameCardIcon(from)
+  const iconEl = from
+    ? document.querySelector<HTMLElement>(`[data-tool="${from}"] .card-icon`)
+    : null
+  iconEl?.style.setProperty('view-transition-name', 'tool-icon')
   const transition = doc.startViewTransition(() => {
     flushSync(update)
-    nameCardIcon(to)
+    const nextIcon = to
+      ? document.querySelector<HTMLElement>(`[data-tool="${to}"] .card-icon`)
+      : null
+    nextIcon?.style.setProperty('view-transition-name', 'tool-icon')
   })
   void transition.finished.finally(() => {
     document
@@ -248,6 +212,7 @@ export default function App() {
   const [category, setCategory] = useState('All tools')
   const [focused, setFocused] = useState(false)
   const [sel, setSel] = useState(0)
+  const [navOpen, setNavOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
   const selected = tools.find((t) => t.id === active)
   const SelectedIcon = selected?.icon
@@ -266,6 +231,7 @@ export default function App() {
         applyRoute()
         setQuery('')
         setFocused(false)
+        setNavOpen(false)
         window.scrollTo(0, 0)
       },
       from,
@@ -289,16 +255,18 @@ export default function App() {
     window.addEventListener('hashchange', applyRoute)
     return () => window.removeEventListener('hashchange', applyRoute)
   }, [applyRoute])
+
   useEffect(() => {
     document.title =
       page === 'about'
         ? 'About · ToolBox Online'
         : page === 'not-found'
-          ? 'Not found · ToolBox Online'
-          : selected
-            ? `${selected.name} · ToolBox Online`
-            : 'ToolBox Online — useful tools, no uploads'
+        ? 'Not found · ToolBox Online'
+        : selected
+        ? `${selected.name} · ToolBox Online`
+        : 'ToolBox Online — useful tools, no uploads'
   }, [page, selected])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -313,6 +281,7 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
   const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -327,114 +296,159 @@ export default function App() {
       searchRef.current?.blur()
     }
   }
+
   const glow = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
   }
+
   const onHome = page === 'tools' && !selected
+
   return (
     <div className="app-shell">
-      <header className="topbar glass">
-        <button className="brand" onClick={goHome} aria-label="ToolBox Online home">
-          <span className="brand-mark">
-            <Grid2X2 size={19} />
-          </span>
-          <span>
-            ToolBox<span className="brand-light"> Online</span>
-          </span>
-        </button>
-        <nav className="nav" aria-label="Main navigation">
-          <button className={onHome ? 'nav-link active' : 'nav-link'} onClick={goHome} aria-current={onHome ? 'page' : undefined}>
-            All tools
+      <header className="topbar" role="banner">
+        <div className="topbar-inner">
+          <button className="brand" onClick={goHome} aria-label="ToolBox Online home">
+            <span className="brand-mark" aria-hidden="true">
+              <Grid2X2 size={20} />
+            </span>
+            <span>ToolBox<span className="text-muted"> Online</span></span>
           </button>
-          <button className={page === 'about' ? 'nav-link active' : 'nav-link'} onClick={goAbout} aria-current={page === 'about' ? 'page' : undefined}>
-            About
+
+          <nav className={`nav ${navOpen ? 'open' : ''}`} aria-label="Main navigation">
+            <button className={onHome ? 'nav-link active' : 'nav-link'} onClick={goHome}>
+              All tools
+            </button>
+            <button className={page === 'about' ? 'nav-link active' : 'nav-link'} onClick={goAbout}>
+              About
+            </button>
+            <a className="nav-link" href={REPO} target="_blank" rel="noreferrer">
+              GitHub <ArrowUpRight size={14} />
+            </a>
+            <a className="nav-credit" href={DARKI} target="_blank" rel="noreferrer">
+              By DARKI 🌐
+            </a>
+          </nav>
+
+          <button
+            className="mobile-menu"
+            onClick={() => setNavOpen(!navOpen)}
+            aria-expanded={navOpen}
+            aria-label={navOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="main-nav"
+          >
+            {navOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <a className="nav-link" href={REPO} target="_blank" rel="noreferrer" aria-label="View ToolBox Online on GitHub">
-            GitHub <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a className="nav-credit" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
-            By DARKI 🌐
-          </a>
-        </nav>
+        </div>
       </header>
 
       {page === 'about' ? (
-        <main className="content about-page">
-          <span className="eyebrow">THE IDEA</span>
-          <h1>
-            Useful tools.
-            <br />
-            <span className="accent">Less friction.</span>
-          </h1>
-          <p className="hero-copy">
-            ToolBox Online is a community-built collection of small, practical utilities for
-            students and creators. No sign-ups, no clutter. Most file tools run right in your
-            browser.
-          </p>
-          <div className="about-grid">
-            <div className="feature-card">
-              <ShieldCheck />
-              <h3>Privacy-first</h3>
-              <p>
-                Most tools process files locally. Background Remover sends images to remove.bg for
-                processing.
-              </p>
+        <main className="content" id="main-content">
+          <div className="about-page">
+            <span className="hero-badge">
+              <Sparkles size={14} /> The Idea
+            </span>
+            <h1>
+              Useful tools.
+              <br />
+              <span className="accent">Less friction.</span>
+            </h1>
+            <p className="hero-copy">
+              ToolBox Online is a community-built collection of small, practical utilities for
+              students and creators. No sign-ups, no clutter. Most file tools run right in your
+              browser.
+            </p>
+
+            <div className="about-features">
+              <div className="feature-card">
+                <Shield size={24} />
+                <h3>Privacy-first</h3>
+                <p>
+                  Most tools process files locally. Background Remover sends images to remove.bg for
+                  processing.
+                </p>
+              </div>
+              <div className="feature-card">
+                <Lock size={24} />
+                <h3>Free &amp; open source</h3>
+                <p>
+                  Inspect the code, report issues, suggest ideas, or contribute improvements on
+                  GitHub.
+                </p>
+              </div>
+              <div className="feature-card">
+                <Zap size={24} />
+                <h3>Built for real life</h3>
+                <p>
+                  Student form preparation, image handling, quick design helpers and more practical
+                  utilities.
+                </p>
+              </div>
             </div>
-            <div className="feature-card">
-              <LockKeyhole />
-              <h3>Free &amp; open source</h3>
-              <p>
-                Inspect the code, report issues, suggest ideas, or contribute improvements on
-                GitHub.
-              </p>
+
+            <div className="about-actions">
+              <a className="btn btn-primary btn-lg" href={REPO} target="_blank" rel="noreferrer">
+                Contribute on GitHub <ArrowUpRight size={18} />
+              </a>
+              <a className="btn btn-secondary btn-lg" href={DARKI} target="_blank" rel="noreferrer">
+                Created by DARKI 🌐
+              </a>
             </div>
-            <div className="feature-card">
-              <Sparkles />
-              <h3>Built for real life</h3>
-              <p>
-                Student form preparation, image handling, quick design helpers and more practical
-                utilities.
-              </p>
-            </div>
-          </div>
-          <div className="about-actions">
-            <a className="btn primary" href={REPO} target="_blank" rel="noreferrer">
-              Contribute on GitHub <ArrowUpRight size={16} />
-            </a>
-            <a className="btn secondary" href={DARKI} target="_blank" rel="noreferrer">
-              Created by DARKI 🌐
-            </a>
           </div>
         </main>
       ) : page === 'not-found' ? (
-        <main className="content about-page">
-          <span className="eyebrow">404</span>
-          <h1>That tool isn't here.</h1>
-          <p className="hero-copy">The link may be old or the tool name may be misspelled.</p>
-          <button className="btn primary" onClick={goHome}>
-            Browse all tools
-          </button>
+        <main className="content" id="main-content">
+          <div className="not-found">
+            <span className="eyebrow">404</span>
+            <h1>That tool isn't here.</h1>
+            <p className="hero-copy">The link may be old or the tool name may be misspelled.</p>
+            <button className="btn btn-primary btn-lg" onClick={goHome}>
+              Browse all tools
+            </button>
+          </div>
         </main>
       ) : selected && SelectedTool ? (
-        <main className="content tool-page" id="main-content" role="main">
+        <main className="content tool-page" id="main-content">
           <button className="back-link" onClick={goHome} aria-label="Back to all tools">
-            <ChevronLeft size={22} aria-hidden="true" /> All tools
+            <ChevronLeft size={18} /> All tools
           </button>
-          <div className="tool-title">
-            <span className="tool-icon-large" aria-hidden="true">{SelectedIcon && <SelectedIcon size={26} />}</span>
-            <div>
-              <span className="eyebrow">{selected.category.toUpperCase()} TOOL</span>
+
+          <header className="tool-header">
+            <div className="tool-icon-large" aria-hidden="true">
+              {SelectedIcon && <SelectedIcon size={28} />}
+            </div>
+            <div className="tool-info">
+              <span className="tool-category">{selected.category.toUpperCase()} TOOL</span>
               <h1>{selected.name}</h1>
               <p>{selected.description}</p>
             </div>
+          </header>
+
+          <div className="tool-layout">
+            <aside className="tool-panel">
+              <Suspense fallback={<ToolSkeleton />}>
+                <SelectedTool />
+              </Suspense>
+            </aside>
+
+            <section className="preview-panel" aria-label="Preview">
+              <div className="preview-heading">
+                <span>Preview</span>
+                <span className="text-muted">Live result</span>
+              </div>
+              <div className="preview-area">
+                <Suspense fallback={<ToolSkeleton />}>
+                  <SelectedTool />
+                </Suspense>
+              </div>
+            </section>
           </div>
-          <Suspense fallback={<ToolSkeleton />}>
-            <SelectedTool />
-          </Suspense>
+
           <div className="privacy-note" role="status" aria-live="polite">
-            <ShieldCheck size={18} aria-hidden="true" />
-            <div>
+            <div className="privacy-icon">
+              <Shield size={18} />
+            </div>
+            <div className="privacy-content">
               <strong>
                 {active === 'remove-bg'
                   ? 'Image sent to remove.bg for processing.'
@@ -449,12 +463,11 @@ export default function App() {
           </div>
         </main>
       ) : (
-        <main className="content">
+        <main className="content" id="main-content">
           <section className="hero">
-            <div className="hero-pill">
-              <span className="status-dot" /> Free &amp; open source{' '}
-              <span className="pill-divider">/</span> Made for everyone
-            </div>
+            <span className="hero-badge">
+              <Check size={12} /> Free &amp; open source · <Zap size={12} /> Works in your browser
+            </span>
             <h1>
               Small tools.
               <br />
@@ -464,23 +477,23 @@ export default function App() {
               Resize photos for exam forms, make PDFs and QR codes, pick colors and more. No
               sign-up. No uploads.
             </p>
+
             <div className="hero-actions">
-              <button className="btn primary" type="button" onClick={() => open('photo')}>
-                Fix a form photo
+              <button className="btn btn-primary btn-lg" type="button" onClick={() => open('photo')}>
+                Fix a form photo <ArrowRight size={16} />
               </button>
               <button
-                className="link-more"
+                className="btn btn-secondary btn-lg"
                 type="button"
-                onClick={() =>
-                  document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' })
-                }
+                onClick={() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' })}
               >
-                Browse all tools <ChevronRight size={18} />
+                Browse all tools <ArrowRight size={16} />
               </button>
             </div>
+
             <div className="search-wrap">
               <div className="search-box">
-                <Search size={20} />
+                <Search size={22} />
                 <input
                   ref={searchRef}
                   id="tool-search"
@@ -494,7 +507,7 @@ export default function App() {
                     focused && results[sel] ? `tool-option-${results[sel].id}` : undefined
                   }
                   autoComplete="off"
-                  placeholder="Search tools… try “resize photo”"
+                  placeholder="Search tools… try &ldquo;resize photo&rdquo;"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value)
@@ -506,21 +519,23 @@ export default function App() {
                 />
                 {query ? (
                   <button
-                    className="clear"
+                    className="clear-btn"
                     onClick={() => {
                       setQuery('')
                       searchRef.current?.focus()
                     }}
                     aria-label="Clear search"
                   >
-                    <X size={14} />
+                    <X size={16} />
                   </button>
                 ) : (
-                  <kbd>Ctrl / ⌘ K</kbd>
+                  <span className="search-hint">
+                    <kbd>⌘</kbd> <kbd>K</kbd> to search
+                  </span>
                 )}
               </div>
               {focused && query.trim() && (
-                <div id="tool-search-results" className="search-results glass" role="listbox">
+                <div id="tool-search-results" className="search-results" role="listbox">
                   {results.length ? (
                     results.map((t, i) => {
                       const Icon = t.icon
@@ -530,7 +545,7 @@ export default function App() {
                           id={`tool-option-${t.id}`}
                           role="option"
                           aria-selected={i === sel}
-                          className={i === sel ? 'search-result sel' : 'search-result'}
+                          className={`search-result ${i === sel ? 'sel' : ''}`}
                           onMouseEnter={() => setSel(i)}
                           onMouseDown={(e) => {
                             e.preventDefault()
@@ -538,7 +553,7 @@ export default function App() {
                           }}
                         >
                           <span className="ico">
-                            <Icon size={18} />
+                            <Icon size={20} />
                           </span>
                           <span>
                             <strong>{t.name}</strong>
@@ -550,88 +565,88 @@ export default function App() {
                     })
                   ) : (
                     <div className="search-empty" role="status" aria-live="polite">
-                      No tools match “{query}”.
+                      No tools match &ldquo;{query}&rdquo;.
                     </div>
                   )}
                 </div>
               )}
             </div>
+
             <div className="trust-row">
               <span className="trust-badge">
-                <LockKeyhole size={14} /> 100% private
+                <Lock size={16} /> 100% private
               </span>
               <span className="trust-badge">
-                <Zap size={14} /> Works in your browser
+                <Zap size={16} /> In-browser
               </span>
               <span className="trust-badge">
-                <Check size={14} /> Free forever
+                <Check size={16} /> Free forever
               </span>
               <span className="trust-badge">
-                <Sparkles size={14} /> Open source
+                <Sparkles size={16} /> Open source
               </span>
             </div>
+
             <HeroDemo />
           </section>
 
-          <section className="tools-section" id="tools">
-            <div className="section-head">
+          <section className="tools-section" id="tools" aria-labelledby="tools-heading">
+            <div className="section-header">
               <div>
-                <span className="eyebrow">THE TOOLKIT</span>
-                <h2>What do you need today?</h2>
+                <span className="section-label">The Toolkit</span>
+                <h2 id="tools-heading" className="section-title">What do you need today?</h2>
               </div>
-              <span className="tool-count">
+              <span className="section-count">
                 {filtered.length} of {tools.length} tools
               </span>
             </div>
+
             <CategoryTabs value={category} onChange={setCategory} />
-            <div className="tile-grid" aria-label="Tools grid">
+
+            <div className="tool-grid" role="list" aria-label="Available tools">
               {filtered.length ? (
                 filtered.map((t, i) => {
                   const Icon = t.icon
+                  const isFeatured = tileSize(t.id) === 'featured'
                   return (
-                    <>
-                      <button
-                        key={t.id}
-                        type="button"
-                        className={`tile tile-${tileSize(t.id)}`}
-                        data-tool={t.id}
-                        style={stagger(i)}
-                        onClick={() => open(t.id)}
-                        onMouseMove={glow}
-                        aria-label={`${t.name} tool, ${t.category.toLowerCase()} category`}
-                        aria-describedby={`tool-desc-${t.id}`}
-                      >
-                        <div className="tile-head">
-                          <span className="card-icon">
-                            <Icon size={22} />
-                          </span>
-                          {t.tag && <span className="card-tag">{t.tag}</span>}
-                        </div>
-                        <div className="tile-copy">
-                          <span className="tile-eyebrow">{t.category}</span>
-                          <h3>{t.name}</h3>
-                          <p>{t.description}</p>
-                        </div>
-                        <div className="tile-art" aria-hidden="true">
-                          <TileArt id={t.id} />
-                        </div>
-                        <span className="tile-go" aria-hidden="true">
-                          <ArrowUpRight size={16} />
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`tool-card ${isFeatured ? 'featured' : ''}`}
+                      data-tool={t.id}
+                      style={stagger(i)}
+                      onClick={() => open(t.id)}
+                      onMouseMove={glow}
+                      role="listitem"
+                      aria-label={`${t.name} — ${t.description}`}
+                    >
+                      <div className="card-header">
+                        <span className="card-icon">
+                          <Icon size={24} />
                         </span>
-                      </button>
-                      <span id={`tool-desc-${t.id}`} className="sr-only">
-                        {t.name} - {t.description}. Category: {t.category}.
-                      </span>
-                    </>
+                        {t.tag && <span className="card-tag">{t.tag}</span>}
+                      </div>
+                      <div className="card-body">
+                        <span className="card-category">{t.category}</span>
+                        <h3 className="card-title">{t.name}</h3>
+                        <p className="card-desc">{t.description}</p>
+                      </div>
+                      <div className="card-footer">
+                        <span className="card-meta">Ready to use</span>
+                        <span className="card-arrow" aria-hidden="true">
+                          <ArrowRight size={18} />
+                        </span>
+                      </div>
+                    </button>
                   )
                 })
               ) : (
-                <div className="no-results">
-                  <CircleHelp size={30} />
+                <div className="no-results" role="status">
+                  <CircleHelp size={48} />
                   <strong>No tools found</strong>
                   <span>Try a different search or category.</span>
                   <button
-                    className="btn secondary"
+                    className="btn btn-secondary"
                     onClick={() => {
                       setQuery('')
                       setCategory('All tools')
@@ -647,57 +662,60 @@ export default function App() {
           <section className="steps" aria-label="How it works">
             {steps.map((s) => (
               <div className="step" key={s.n}>
-                <span className="num">{s.n}</span>
+                <span className="step-number">{s.n}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </div>
             ))}
           </section>
 
-          <section className="privacy-banner">
-            <div className="privacy-banner-icon">
-              <ShieldCheck size={24} />
+          <section className="privacy-banner" aria-label="Privacy promise">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div className="privacy-icon" style={{ flexShrink: 0 }}>
+                <Shield size={24} />
+              </div>
+              <div>
+                <h3 style={{ margin: '0 0 4px', fontSize: '1.1rem' }}>Private by default.</h3>
+                <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  Most file tools run on your device. Background Remover sends images to remove.bg for
+                  processing.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3>Private by default.</h3>
-              <p>
-                Most file tools run on your device. Background Remover sends images to remove.bg for
-                processing.
-              </p>
-            </div>
-            <span className="privacy-check">
-              <Check size={16} /> Local by default
+            <span className="trust-badge" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
+              <Check size={14} /> Local by default
             </span>
           </section>
         </main>
       )}
+
       <Footer onHome={goHome} onAbout={goAbout} />
 
-      <nav className="tabbar glass" aria-label="Primary navigation">
+      <nav className="tabbar" aria-label="Primary navigation">
         <button
           type="button"
-          className={onHome ? 'tab on' : 'tab'}
+          className={onHome ? 'tabbar-item active' : 'tabbar-item'}
           aria-current={onHome ? 'page' : undefined}
           onClick={goHome}
         >
-          <Grid2X2 size={22} aria-hidden="true" />
+          <Grid2X2 size={24} />
           <span>Tools</span>
         </button>
-        <button type="button" className="tab" onClick={focusSearch}>
-          <Search size={22} aria-hidden="true" />
+        <button type="button" className="tabbar-item" onClick={focusSearch}>
+          <Search size={24} />
           <span>Search</span>
         </button>
         <button
           type="button"
-          className={page === 'about' ? 'tab on' : 'tab'}
+          className={page === 'about' ? 'tabbar-item active' : 'tabbar-item'}
           aria-current={page === 'about' ? 'page' : undefined}
           onClick={goAbout}
         >
-          <Info size={22} aria-hidden="true" />
+          <Info size={24} />
           <span>About</span>
         </button>
-        <a className="tab" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
-          <Globe size={22} aria-hidden="true" />
+        <a className="tabbar-item" href={DARKI} target="_blank" rel="noreferrer">
+          <Globe size={24} />
           <span>DARKI</span>
         </a>
       </nav>
