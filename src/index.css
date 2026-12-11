@@ -1,51 +1,62 @@
-/* ToolBox Online — Fresh Modern Design System */
+/* ToolBox Online — Constructivist Redesign */
 :root {
-  /* === Color Palette - Ocean/Teal Theme === */
-  --bg: #f8fafc;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #e2e8f0;
-  --bg-active: #cbd5e1;
+  /* === Color Palette - Bold Geometric Theme === */
+  --bg: #ffffff;
+  --bg-elevated: #fafafa;
+  --bg-subtle: #f5f5f5;
+  --bg-hover: #e8e8e8;
+  --bg-active: #d9d9d9;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-faint: #94a3b8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #2d2d2d;
+  --text-muted: #4a4a4a;
+  --text-faint: #6b6b6b;
   --text-inverse: #ffffff;
 
-  --accent: #0d9488;
-  --accent-light: #14b8a6;
-  --accent-dark: #0f766e;
-  --accent-bg: #ccfbf1;
-  --accent-border: #5eead4;
+  /* Deep, saturated but NOT neon colors */
+  --accent: #c53030;
+  --accent-light: #e85d5d;
+  --accent-dark: #9a2525;
+  --accent-bg: #fff0f0;
+  --accent-border: #b83b3b;
 
-  --success: #16a34a;
-  --success-bg: #dcfce7;
-  --warning: #eab308;
-  --warning-bg: #fef9c3;
-  --error: #dc2626;
-  --error-bg: #fee2e2;
+  --success: #2b6e2e;
+  --success-bg: #e8f5e9;
+  --warning: #b66e2e;
+  --warning-bg: #fff3e0;
+  --error: #c5221f;
+  --error-bg: #ffe8e6;
 
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --border-focus: #0d9488;
+  /* Strong supporting colors (duotone pairs) */
+  --primary: #1e3a8a;
+  --primary-light: #3d6bce;
+  --primary-dark: #1a2d6b;
+  --primary-bg: #eff6ff;
 
-  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(15 23 42 / 0.1), 0 1px 2px -1px rgb(15 23 42 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.1), 0 2px 4px -2px rgb(15 23 42 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(15 23 42 / 0.1), 0 8px 10px -6px rgb(15 23 42 / 0.1);
-  --shadow-glow: 0 0 0 3px rgb(13 148 136 / 0.2);
+  --secondary: #7b2323;
+  --secondary-light: #c53030;
+  --secondary-dark: #5a1d1d;
+  --secondary-bg: #fff0f0;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --border: #d9d9d9;
+  --border-strong: #b3b3b3;
+  --border-focus: #3b82f6;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -59,10 +70,10 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  --transition-fast: 120ms ease;
-  --transition: 200ms ease;
-  --transition-slow: 300ms ease;
-  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-fast: 150ms ease;
+  --transition: 250ms ease;
+  --transition-slow: 350ms ease;
+  --ease-out: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   font-family: var(--font-sans);
