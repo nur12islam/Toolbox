@@ -50,9 +50,6 @@ const steps = [
 
 const stagger = (index: number) => ({ '--i': index }) as CSSProperties
 
-/** Press feedback: subtle scale down on active, consistent across pressable elements */
-const pressScale = 0.97
-
 /** Category filter. A duplicate "active" row is clipped to the selected chip, so one crimson pill slides between chips. */
 function CategoryTabs({
   value,
@@ -676,34 +673,30 @@ export default function App() {
       )}
       <Footer onHome={goHome} onAbout={goAbout} />
 
-      <nav className="tabbar glass" aria-label="Primary navigation" role="tablist">
+      <nav className="tabbar glass" aria-label="Primary navigation">
         <button
           type="button"
-          role="tab"
           className={onHome ? 'tab on' : 'tab'}
           aria-current={onHome ? 'page' : undefined}
-          aria-selected={onHome}
           onClick={goHome}
         >
           <Grid2X2 size={22} aria-hidden="true" />
           <span>Tools</span>
         </button>
-        <button type="button" role="tab" className="tab" onClick={focusSearch} aria-selected={false}>
+        <button type="button" className="tab" onClick={focusSearch}>
           <Search size={22} aria-hidden="true" />
           <span>Search</span>
         </button>
         <button
           type="button"
-          role="tab"
           className={page === 'about' ? 'tab on' : 'tab'}
           aria-current={page === 'about' ? 'page' : undefined}
-          aria-selected={page === 'about'}
           onClick={goAbout}
         >
           <Info size={22} aria-hidden="true" />
           <span>About</span>
         </button>
-        <a className="tab" role="link" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
+        <a className="tab" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
           <Globe size={22} aria-hidden="true" />
           <span>DARKI</span>
         </a>
