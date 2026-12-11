@@ -2,7 +2,6 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -10,15 +9,13 @@ import {
 import { flushSync } from 'react-dom'
 import { categories, searchTools, tools } from './tools/registry'
 import { HeroDemo } from './HeroDemo'
-import { TileArt, tileSize } from './tiles'
+import { tileSize } from './tiles'
 import {
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
-  ChevronRight,
   Check,
   CircleHelp,
-  Copy,
   Globe,
   Grid2X2,
   Info,
@@ -62,7 +59,6 @@ function CategoryTabs({
   value: string
   onChange: (category: string) => void
 }) {
-  const trackRef = useRef<HTMLDivElement>(null)
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, category: string) => {
@@ -617,7 +613,6 @@ export default function App() {
                       style={stagger(i)}
                       onClick={() => open(t.id)}
                       onMouseMove={glow}
-                      role="listitem"
                       aria-label={`${t.name} — ${t.description}`}
                     >
                       <div className="card-header">
