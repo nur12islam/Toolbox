@@ -607,7 +607,7 @@ export default function App() {
               {filtered.length ? (
                 filtered.map((t, i) => {
                   const Icon = t.icon
-                  const isFeatured = tileSize(t.id) === 'featured'
+                  const isFeatured = tileSize(t.id) === 'big'
                   return (
                     <button
                       key={t.id}
