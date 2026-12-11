@@ -50,6 +50,9 @@ const steps = [
 
 const stagger = (index: number) => ({ '--i': index }) as CSSProperties
 
+/** Press feedback: subtle scale down on active, consistent across pressable elements */
+const pressScale = 0.97
+
 /** Category filter. A duplicate "active" row is clipped to the selected chip, so one crimson pill slides between chips. */
 function CategoryTabs({
   value,
@@ -60,6 +63,7 @@ function CategoryTabs({
 }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const [animate, setAnimate] = useState(false)
+  const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
   useLayoutEffect(() => {
     const track = trackRef.current
     if (!track) return
@@ -82,6 +86,20 @@ function CategoryTabs({
       cancelAnimationFrame(frame)
     }
   }, [value])
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, category: string) => {
+    const catArray = categories
+    const idx = catArray.indexOf(category)
+    if (idx === -1) return
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      const dir = e.key === 'ArrowRight' ? 1 : -1
+      const nextIdx = (idx + dir + catArray.length) % catArray.length
+      const nextCat = catArray[nextIdx]
+      onChange(nextCat)
+      // Focus the next button
+      setTimeout(() => chipRefs.current.get(nextCat)?.focus(), 0)
+    }
+  }
   return (
     <div className="category-scroller">
       <div className="category-track" ref={trackRef}>
@@ -94,6 +112,8 @@ function CategoryTabs({
               aria-pressed={value === c}
               data-selected={value === c}
               onClick={() => onChange(c)}
+              onKeyDown={(e) => handleKeyDown(e, c)}
+              ref={(el) => { if (el) chipRefs.current.set(c, el); }}
             >
               {c}
             </button>
@@ -127,7 +147,7 @@ function Footer({ onHome, onAbout }: { onHome: () => void; onAbout: () => void }
       <div className="footer-grid">
         <div>
           <button className="brand" onClick={onHome} aria-label="ToolBox Online home">
-            <span className="brand-mark">
+            <span className="brand-mark" aria-hidden="true">
               <Grid2X2 size={18} />
             </span>
             <span>
@@ -142,23 +162,23 @@ function Footer({ onHome, onAbout }: { onHome: () => void; onAbout: () => void }
         <div>
           <h4>Explore</h4>
           <div className="footer-links">
-            <button onClick={onHome}>All tools</button>
-            <button onClick={onAbout}>About</button>
-            <a href={REPO} target="_blank" rel="noreferrer">
-              GitHub <ArrowUpRight size={13} />
+            <button onClick={onHome} aria-label="View all tools">All tools</button>
+            <button onClick={onAbout} aria-label="Learn about ToolBox Online">About</button>
+            <a href={REPO} target="_blank" rel="noreferrer" aria-label="View ToolBox Online on GitHub">
+              GitHub <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           </div>
         </div>
         <div>
           <h4>Project</h4>
           <div className="footer-links">
-            <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">
+            <a href={`${REPO}/issues`} target="_blank" rel="noreferrer" aria-label="Report an issue on GitHub">
               Report an issue
             </a>
-            <a href={REPO} target="_blank" rel="noreferrer">
+            <a href={REPO} target="_blank" rel="noreferrer" aria-label="Contribute to ToolBox Online">
               Contribute
             </a>
-            <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
+            <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer" aria-label="View MIT License">
               MIT License
             </a>
           </div>
@@ -326,17 +346,17 @@ export default function App() {
             ToolBox<span className="brand-light"> Online</span>
           </span>
         </button>
-        <nav className="nav" aria-label="Main">
-          <button className={onHome ? 'nav-link active' : 'nav-link'} onClick={goHome}>
+        <nav className="nav" aria-label="Main navigation">
+          <button className={onHome ? 'nav-link active' : 'nav-link'} onClick={goHome} aria-current={onHome ? 'page' : undefined}>
             All tools
           </button>
-          <button className={page === 'about' ? 'nav-link active' : 'nav-link'} onClick={goAbout}>
+          <button className={page === 'about' ? 'nav-link active' : 'nav-link'} onClick={goAbout} aria-current={page === 'about' ? 'page' : undefined}>
             About
           </button>
-          <a className="nav-link" href={REPO} target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={14} />
+          <a className="nav-link" href={REPO} target="_blank" rel="noreferrer" aria-label="View ToolBox Online on GitHub">
+            GitHub <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <a className="nav-credit" href={DARKI} target="_blank" rel="noreferrer">
+          <a className="nav-credit" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
             By DARKI 🌐
           </a>
         </nav>
@@ -400,12 +420,12 @@ export default function App() {
           </button>
         </main>
       ) : selected && SelectedTool ? (
-        <main className="content tool-page">
+        <main className="content tool-page" id="main-content" role="main">
           <button className="back-link" onClick={goHome} aria-label="Back to all tools">
-            <ChevronLeft size={22} /> All tools
+            <ChevronLeft size={22} aria-hidden="true" /> All tools
           </button>
           <div className="tool-title">
-            <span className="tool-icon-large">{SelectedIcon && <SelectedIcon size={26} />}</span>
+            <span className="tool-icon-large" aria-hidden="true">{SelectedIcon && <SelectedIcon size={26} />}</span>
             <div>
               <span className="eyebrow">{selected.category.toUpperCase()} TOOL</span>
               <h1>{selected.name}</h1>
@@ -415,8 +435,8 @@ export default function App() {
           <Suspense fallback={<ToolSkeleton />}>
             <SelectedTool />
           </Suspense>
-          <div className="privacy-note">
-            <ShieldCheck size={18} />
+          <div className="privacy-note" role="status" aria-live="polite">
+            <ShieldCheck size={18} aria-hidden="true" />
             <div>
               <strong>
                 {active === 'remove-bg'
@@ -567,38 +587,45 @@ export default function App() {
               </span>
             </div>
             <CategoryTabs value={category} onChange={setCategory} />
-            <div className="tile-grid">
+            <div className="tile-grid" aria-label="Tools grid">
               {filtered.length ? (
                 filtered.map((t, i) => {
                   const Icon = t.icon
                   return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className={`tile tile-${tileSize(t.id)}`}
-                      data-tool={t.id}
-                      style={stagger(i)}
-                      onClick={() => open(t.id)}
-                      onMouseMove={glow}
-                    >
-                      <div className="tile-head">
-                        <span className="card-icon">
-                          <Icon size={22} />
+                    <>
+                      <button
+                        key={t.id}
+                        type="button"
+                        className={`tile tile-${tileSize(t.id)}`}
+                        data-tool={t.id}
+                        style={stagger(i)}
+                        onClick={() => open(t.id)}
+                        onMouseMove={glow}
+                        aria-label={`${t.name} tool, ${t.category.toLowerCase()} category`}
+                        aria-describedby={`tool-desc-${t.id}`}
+                      >
+                        <div className="tile-head">
+                          <span className="card-icon">
+                            <Icon size={22} />
+                          </span>
+                          {t.tag && <span className="card-tag">{t.tag}</span>}
+                        </div>
+                        <div className="tile-copy">
+                          <span className="tile-eyebrow">{t.category}</span>
+                          <h3>{t.name}</h3>
+                          <p>{t.description}</p>
+                        </div>
+                        <div className="tile-art" aria-hidden="true">
+                          <TileArt id={t.id} />
+                        </div>
+                        <span className="tile-go" aria-hidden="true">
+                          <ArrowUpRight size={16} />
                         </span>
-                        {t.tag && <span className="card-tag">{t.tag}</span>}
-                      </div>
-                      <div className="tile-copy">
-                        <span className="tile-eyebrow">{t.category}</span>
-                        <h3>{t.name}</h3>
-                        <p>{t.description}</p>
-                      </div>
-                      <div className="tile-art" aria-hidden="true">
-                        <TileArt id={t.id} />
-                      </div>
-                      <span className="tile-go" aria-hidden="true">
-                        <ArrowUpRight size={16} />
+                      </button>
+                      <span id={`tool-desc-${t.id}`} className="sr-only">
+                        {t.name} - {t.description}. Category: {t.category}.
                       </span>
-                    </button>
+                    </>
                   )
                 })
               ) : (
@@ -649,31 +676,35 @@ export default function App() {
       )}
       <Footer onHome={goHome} onAbout={goAbout} />
 
-      <nav className="tabbar glass" aria-label="Primary">
+      <nav className="tabbar glass" aria-label="Primary navigation" role="tablist">
         <button
           type="button"
+          role="tab"
           className={onHome ? 'tab on' : 'tab'}
           aria-current={onHome ? 'page' : undefined}
+          aria-selected={onHome}
           onClick={goHome}
         >
-          <Grid2X2 size={22} />
+          <Grid2X2 size={22} aria-hidden="true" />
           <span>Tools</span>
         </button>
-        <button type="button" className="tab" onClick={focusSearch}>
-          <Search size={22} />
+        <button type="button" role="tab" className="tab" onClick={focusSearch} aria-selected={false}>
+          <Search size={22} aria-hidden="true" />
           <span>Search</span>
         </button>
         <button
           type="button"
+          role="tab"
           className={page === 'about' ? 'tab on' : 'tab'}
           aria-current={page === 'about' ? 'page' : undefined}
+          aria-selected={page === 'about'}
           onClick={goAbout}
         >
-          <Info size={22} />
+          <Info size={22} aria-hidden="true" />
           <span>About</span>
         </button>
-        <a className="tab" href={DARKI} target="_blank" rel="noreferrer">
-          <Globe size={22} />
+        <a className="tab" role="link" href={DARKI} target="_blank" rel="noreferrer" aria-label="Visit DARKI website">
+          <Globe size={22} aria-hidden="true" />
           <span>DARKI</span>
         </a>
       </nav>
