@@ -630,7 +630,7 @@ a {
   flex-shrink: 0;
 }
 
-.rg-mobile-menu-btn {
+.rg-btn.rg-mobile-menu-btn {
   display: none;
 }
 
@@ -1806,7 +1806,7 @@ input[type='range']:active::-webkit-slider-thumb {
     -webkit-backdrop-filter: blur(4px);
   }
 
-  .rg-mobile-menu-btn {
+  .rg-btn.rg-mobile-menu-btn {
     display: inline-flex;
   }
 

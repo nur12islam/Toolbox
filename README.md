@@ -1,31 +1,32 @@
 # ToolBox Online
 
-Small, practical browser tools for students and creators. Most processing stays on your device.
-The Background Remover sends the selected image to remove.bg through a Cloudflare Pages Function.
+Small, practical browser tools for students and creators. **All 13 tools run locally on your device** — no sign-ups, no image uploads, no external API keys.
 
 ![ToolBox social preview](public/social-preview.svg)
 
-Live sites:
+Live site:
 - [toolbox.darki.online](https://toolbox.darki.online/)
 
-## The 13 tools
+## The 13 tools (5 workspaces)
 
-- Photo & Signature Fixer — resize images for forms.
-- Image Studio — resize and compress images.
-- Image to PDF — place images into an A4 PDF.
-- QR Studio — generate downloadable QR codes.
-- Favicon Maker — create a PNG favicon from text or emoji.
-- Color Lab — inspect HEX, RGB, and HSL values.
-- Gradient Lab — create a CSS gradient.
-- Merge PDF — join PDF files in the browser.
-- Compress PDF — rasterize PDF pages into a smaller, less searchable copy.
-- Background Remover — uses the remove.bg API through the Cloudflare Function.
-- Digital Signature — draw and save a transparent signature.
-- Word Counter — count words and characters locally.
-- Unit Converter — convert common measurements locally.
-
-All tools except Background Remover process files in the browser. The Background Remover uploads
-the chosen image to this project's Cloudflare Function, which forwards it to remove.bg.
+- **Documents & PDF**
+  - Merge PDFs — combine PDF files in any custom order.
+  - Compress PDF — rasterize PDF pages into a smaller copy.
+  - Photos to PDF — package JPG, PNG, or WebP images into an A4 PDF.
+- **Forms & Identity**
+  - Signature Pad — draw and export a transparent PNG signature.
+  - Exam Photo Resizer — crop and fit photos/signatures to exact dimensions and KB limits.
+- **Imaging & Cutouts**
+  - Background Eraser — on-device AI cutouts via `@huggingface/transformers` (`Xenova/modnet` for portraits, `BritishWerewolf/U-2-Netp` for objects, both Apache-2.0). Model weights download once from Hugging Face and cache in your browser.
+  - Image Resizer — resize, convert JPEG/PNG/WebP, and compress locally.
+- **Color & Brand**
+  - Gradient Mixer — blend linear/radial CSS gradients and copy in one tap.
+  - App Icon & Favicon — design icons from initials or emojis with live tab preview.
+  - Color Inspector — inspect HEX, RGB, HSL, WCAG contrast ratios, and harmonies.
+- **Text & Conversion**
+  - QR Code Studio — generate downloadable PNG and vector SVG QR codes.
+  - Unit Converter — convert length, weight, temperature, area, volume, speed, and data.
+  - Word Counter — count words, characters, sentences, paragraphs, and read time.
 
 ## Quick start
 
@@ -38,53 +39,25 @@ npm run dev
 
 ## Project structure
 
-- `src/App.tsx` — app shell, hash routes, search, and tool list presentation.
+- `src/App.tsx` — Liquid Glass app shell, floating sidebar, Glass Lab, hash routes, and `⌘K` search.
+- `src/glass/` — procedural wallpapers, GlassProvider context, and reusable controls.
+- `src/styles/` — Liquid Glass design tokens and tool workspace styles.
 - `src/tools/registry.ts` — tool metadata and lazy-loaded tool components.
-- `src/tools/` — one component file per tool.
-- `src/core/` — shared browser helpers and pure logic.
+- `src/tools/` — one component file per tool plus `bg-remove.worker.ts` for local ML inference.
+- `src/core/` — shared browser helpers, pure logic, and Vitest unit tests.
 - `src/data/presets.json` — photo and signature presets.
-- `functions/api/remove-background.ts` — Cloudflare Pages Function for remove.bg.
-- `public/` — static assets, headers, robots file, and sitemap.
+- `public/` — static assets, CSP headers, manifest, service worker, robots, and sitemap.
 
 ## Scripts
 
 - `npm run dev` — start Vite locally.
 - `npm run lint` — run ESLint.
 - `npm run format` — format the repository with Prettier.
-- `npm run typecheck` — run the strict TypeScript check.
+- `npm run typecheck` — run strict TypeScript checking.
 - `npm test` — run Vitest unit tests.
-- `npm run build` — typecheck and build the production site.
+- `npm run build` — typecheck and build the static production bundle.
 - `npm audit --omit=dev` — review production dependency advisories.
 
-## Deploy to Cloudflare Pages
+## Deploy
 
-Connect the repository to Cloudflare Pages. Set the build command to `npm ci && npm run build` and
-the output directory to `dist`. Keep the project root at the repository root so Cloudflare detects
-the `functions/` directory. Configure `REMOVEBG_API_KEY` and `TURNSTILE_SECRET_KEY` as encrypted
-secrets, `VITE_TURNSTILE_SITE_KEY` as a public build variable, and bind a KV namespace as
-`RATE_LIMIT_KV`. Detailed setup is in [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md).
-
-GitHub Pages cannot run the Background Remover Function.
-
-## Add a new tool in five steps
-
-1. Add a component under `src/tools/` and keep any file processing local unless clearly disclosed.
-2. Export it as the file's default React component and give its controls accessible names.
-3. Add a lazy import and one metadata entry in `src/tools/registry.ts`.
-4. Add or update unit tests for its pure logic in `src/core/`.
-5. Run lint, typecheck, tests, build, and manually check desktop and mobile layouts.
-
-## Add a photo preset
-
-Add an entry to `src/data/presets.json` with a name, width, height, unit, minimum and maximum KB,
-and output format. Include a source or explanation for country-specific exam requirements in the
-pull request.
-
-## Roadmap
-
-- Passport photo print sheet
-- Resume builder
-- Watermark tool
-- Image converter, including HEIC
-- Screenshot beautifier
-- Mockup generator
+ToolBox Online is a **100% static app** — no serverless functions, API secrets, or KV bindings are required. Deploy `dist/` to Cloudflare Pages (`npm ci && npm run build`), GitHub Pages, or any static host. See [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md).

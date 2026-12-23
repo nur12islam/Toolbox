@@ -2,11 +2,5 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "toolbox",
   "compatibility_date": "2026-11-06",
-  "pages_build_output_dir": "./dist",
-  "kv_namespaces": [
-    {
-      "binding": "RATE_LIMIT_KV",
-      "id": "12e1bfd70c5e4ff9b841fa55f610a2e5"
-    }
-  ]
+  "pages_build_output_dir": "./dist"
 }

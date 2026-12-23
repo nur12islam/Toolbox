@@ -1,7 +1,7 @@
 {
   "name": "ToolBox Online",
   "short_name": "ToolBox",
-  "description": "Liquid Glass browser utility suite for students and creators. Most tools run privately on your device; Background Remover uses remove.bg.",
+  "description": "Liquid Glass browser utility suite for students and creators. All 13 tools run privately on your device with zero uploads.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

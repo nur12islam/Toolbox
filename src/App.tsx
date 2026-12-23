@@ -409,10 +409,10 @@ function AboutView() {
           <span className="rg-squircle-icon" style={{ background: 'linear-gradient(135deg, #34C759, #30B0C7)', marginBottom: 12 }}>
             <Shield size={20} />
           </span>
-          <h2>Private by default</h2>
+          <h2>100% local &amp; private</h2>
           <p style={{ marginTop: 6 }}>
-            12 of 13 tools run completely inside your browser. Only Background Eraser sends images
-            to remove.bg via Cloudflare Functions so API keys never touch the client.
+            All 13 tools run completely inside your browser — zero uploads, zero API keys.
+            Background Eraser downloads an open-source model once and caches it locally.
           </p>
         </div>
         <div className="rg-glass rg-panel-pad">
@@ -498,7 +498,7 @@ function ToolCard({
       <div className="rg-tool-card-foot">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
           {tool.processing === 'cloud' ? <Cloud size={12} /> : <Lock size={12} />}
-          {tool.processing === 'cloud' ? 'remove.bg API' : 'Local in browser'}
+          {tool.processing === 'cloud' ? 'Cloud API' : 'Local in browser'}
         </span>
         <span className="rg-tool-card-open">
           Open <ArrowRight size={13} />
@@ -990,13 +990,17 @@ export default function App() {
                   </span>
                   <span>
                     <strong>
-                      {activeTool.processing === 'cloud'
-                        ? 'Uses remove.bg cloud API.'
-                        : 'Processed locally on your device.'}
+                      {activeTool.id === 'remove-bg'
+                        ? 'Processed locally on your device.'
+                        : activeTool.processing === 'cloud'
+                          ? 'Processed via external API.'
+                          : 'Processed locally on your device.'}
                     </strong>{' '}
-                    {activeTool.processing === 'cloud'
-                      ? 'Images pass through a Cloudflare Function so the API key stays server-side.'
-                      : 'Nothing is uploaded or sent to any server by this tool.'}
+                    {activeTool.id === 'remove-bg'
+                      ? 'Your image never leaves this tab; open-source model weights cache once in your browser.'
+                      : activeTool.processing === 'cloud'
+                        ? 'Images are sent server-side to protect API credentials.'
+                        : 'Nothing is uploaded or sent to any server by this tool.'}
                   </span>
                 </div>
               </div>

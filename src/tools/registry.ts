@@ -175,14 +175,14 @@ export const tools: ToolDefinition[] = [
   {
     id: 'remove-bg',
     name: 'Background Eraser',
-    description: 'Cut out photo backgrounds into a crisp transparent PNG.',
+    description: 'Cut out photo backgrounds locally on your device — transparent PNG or solid fill.',
     category: 'Imaging & Cutouts',
     workspace: 'imaging',
     accent: 'linear-gradient(135deg, #FF3B30, #FF6961)',
     icon: Scissors,
-    tag: 'Cloud API',
-    processing: 'cloud',
-    keywords: ['cutout', 'remove', 'transparent', 'background', 'removebg', 'png'],
+    tag: 'On-device AI',
+    processing: 'local',
+    keywords: ['cutout', 'remove', 'transparent', 'background', 'portrait', 'object', 'local', 'png'],
     component: BackgroundRemoverTool,
   },
   {
