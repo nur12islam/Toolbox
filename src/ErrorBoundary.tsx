@@ -16,15 +16,30 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
   render() {
     if (this.state.failed) {
       return (
-        <main className="content about-page" role="alert">
-          <span className="eyebrow">Something went wrong</span>
-          <h1>This page could not load.</h1>
-          <p className="hero-copy">
-            Refresh the page and try again. Your selected files stay on your device.
-          </p>
-          <button className="btn primary" onClick={() => window.location.reload()}>
-            Refresh page
-          </button>
+        <main
+          role="alert"
+          style={{
+            minHeight: '100vh',
+            display: 'grid',
+            placeItems: 'center',
+            padding: '24px',
+            background: '#060c20',
+            color: '#f8fafc',
+          }}
+        >
+          <div className="rg-glass-thick rg-panel-pad" style={{ maxWidth: 460, textAlign: 'center' }}>
+            <h2>This view could not load.</h2>
+            <p style={{ margin: '10px 0 18px' }}>
+              Refresh the page to recover. Any files you picked stay safely on your device.
+            </p>
+            <button
+              type="button"
+              className="rg-btn rg-btn-prominent"
+              onClick={() => window.location.reload()}
+            >
+              Reload ToolBox
+            </button>
+          </div>
         </main>
       )
     }

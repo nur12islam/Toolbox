@@ -11,16 +11,20 @@ export default function CompressPdfTool() {
   const [quality, setQuality] = useState(0.68)
   const [scale, setScale] = useState(1.35)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [progress, setProgress] = useState('')
+  const [status, setStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
   const compress = async () => {
     if (!file) return
     setBusy(true)
-    setMessage('')
+    setStatus(null)
+    setProgress('Reading PDF…')
     try {
       const pdfjs = await getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
       const { jsPDF } = await import('jspdf')
       let output: InstanceType<typeof jsPDF> | null = null
       for (let pageNumber = 1; pageNumber <= pdfjs.numPages; pageNumber++) {
+        setProgress(`Compressing page ${pageNumber} of ${pdfjs.numPages}…`)
         const page = await pdfjs.getPage(pageNumber)
         const viewport = page.getViewport({ scale: 1 })
         const renderViewport = page.getViewport({ scale })
@@ -29,42 +33,57 @@ export default function CompressPdfTool() {
         canvas.height = Math.ceil(renderViewport.height)
         const context = canvas.getContext('2d')
         if (!context) throw new Error('Canvas is unavailable')
-        context.fillStyle = '#fff'
+        context.fillStyle = '#ffffff'
         context.fillRect(0, 0, canvas.width, canvas.height)
         await page.render({ canvasContext: context, viewport: renderViewport }).promise
         const image = canvas.toDataURL('image/jpeg', quality)
-        if (!output)
+        const orientation = viewport.width > viewport.height ? 'landscape' : 'portrait'
+        if (!output) {
           output = new jsPDF({
+            orientation,
             unit: 'pt',
             format: [viewport.width, viewport.height],
             compress: true,
           })
-        else output.addPage([viewport.width, viewport.height])
+        } else {
+          output.addPage([viewport.width, viewport.height], orientation)
+        }
         output.addImage(image, 'JPEG', 0, 0, viewport.width, viewport.height, undefined, 'FAST')
         page.cleanup()
         canvas.width = 0
         canvas.height = 0
       }
-      pdfjs.destroy()
-      if (!output) throw new Error('The PDF has no pages')
+      await pdfjs.destroy()
+      if (!output) throw new Error('The PDF has no pages.')
       const blob = output.output('blob')
       saveFile(blob, `${file.name.replace(/\.pdf$/i, '')}-compressed.pdf`)
-      setMessage(
-        `Compressed copy downloaded · ${(file.size / 1024).toFixed(0)} KB original → ${(blob.size / 1024).toFixed(0)} KB output.`,
-      )
+      const deltaPct = file.size > 0 ? Math.round(((file.size - blob.size) / file.size) * 100) : 0
+      const summary =
+        deltaPct >= 0
+          ? `${deltaPct}% smaller`
+          : `${Math.abs(deltaPct)}% larger — try lower quality or DPI`
+      setStatus({
+        kind: 'ok',
+        text: `Downloaded ${(file.size / 1024).toFixed(0)} KB → ${(blob.size / 1024).toFixed(0)} KB (${summary}).`,
+      })
     } catch {
-      setMessage('Could not process this PDF. Encrypted or damaged files are not supported.')
+      setStatus({
+        kind: 'err',
+        text: 'Could not process this PDF. Encrypted or damaged files are not supported.',
+      })
     } finally {
       setBusy(false)
+      setProgress('')
     }
   }
+
   return (
     <div className="single-tool">
       <PdfPicker
         multiple={false}
         onFiles={(items) => {
           setFile(items[0] || null)
-          setMessage('')
+          setStatus(null)
         }}
       />
       {file && (
@@ -93,16 +112,16 @@ export default function CompressPdfTool() {
         </select>
       </label>
       <p className="hint">
-        Pages are rendered as images to reduce size. Text in the new PDF will not be selectable or
-        searchable. Choose higher detail to preserve more fine print.
+        Pages are re-rendered as JPEG images to lower size. Text in the compressed PDF will not be
+        selectable or searchable.
       </p>
-      <button className="btn primary" disabled={!file || busy} onClick={compress}>
+      <button type="button" className="btn primary" disabled={!file || busy} onClick={compress}>
         <Download size={17} />
-        {busy ? 'Compressing pages…' : 'Compress PDF'}
+        {busy ? progress || 'Compressing…' : 'Compress PDF'}
       </button>
-      {message && (
-        <p className="success" role="status">
-          {message}
+      {status && (
+        <p className={status.kind === 'err' ? 'error' : 'success'} role="status">
+          {status.text}
         </p>
       )}
     </div>

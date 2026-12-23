@@ -1,12 +1,12 @@
 {
   "name": "ToolBox Online",
   "short_name": "ToolBox",
-  "description": "Free browser tools for students and creators. Background Remover uses remove.bg.",
+  "description": "Liquid Glass browser utility suite for students and creators. Most tools run privately on your device; Background Remover uses remove.bg.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0707",
-  "theme_color": "#dc143c",
+  "background_color": "#050916",
+  "theme_color": "#0a84ff",
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

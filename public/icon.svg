@@ -1,13 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e55"/><stop offset="1" stop-color="#7a0818"/></linearGradient>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071126"/>
+      <stop offset="48%" stop-color="#0d2552"/>
+      <stop offset="100%" stop-color="#141838"/>
+    </linearGradient>
+    <radialGradient id="auroraA" cx="0.22" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#35f0a6" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#2bc4f5" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#2bc4f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraB" cx="0.82" cy="0.78" r="0.62">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassFill" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="42%" stop-color="#d8f0ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="rimStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#b8e9ff" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7cd4ff" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="lensCore" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#d8f5ff" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#7bd5ff" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="prismDrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35f0a6"/>
+      <stop offset="45%" stop-color="#2bc4f5"/>
+      <stop offset="100%" stop-color="#0a84ff"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="116" fill="#0a0707"/>
-  <rect x="48" y="48" width="416" height="416" rx="96" fill="url(#g)"/>
-  <rect x="48" y="48" width="416" height="416" rx="96" fill="url(#s)"/>
-  <path d="M192 206v-26a24 24 0 0 1 24-24h80a24 24 0 0 1 24 24v26" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="128" y="204" width="256" height="172" rx="36" fill="#fff"/>
-  <rect x="128" y="268" width="256" height="20" fill="#7a0818" fill-opacity=".28"/>
-  <rect x="230" y="254" width="52" height="48" rx="12" fill="#8b0a1f"/>
+
+  <!-- Continuous-corner squircle backdrop -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraA)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraB)"/>
+
+  <!-- Subtle refraction glow behind the glass tile -->
+  <rect x="86" y="102" width="340" height="332" rx="88" fill="#2bc4f5" fill-opacity="0.28" filter="url(#softGlow)"/>
+
+  <!-- Outer floating Liquid Glass tile -->
+  <rect x="78" y="78" width="356" height="356" rx="92" fill="url(#glassFill)" stroke="url(#rimStroke)" stroke-width="5"/>
+  <!-- Top-edge specular catch -->
+  <path d="M148 92h216c26 0 48 12 62 30-16-12-36-20-58-20H144c-22 0-42 8-58 20 14-18 36-30 62-30Z" fill="#ffffff" fill-opacity="0.58"/>
+
+  <!-- Geometric liquid-glass bento droplets representing modular tools -->
+  <rect x="136" y="136" width="110" height="110" rx="34" fill="url(#lensCore)"/>
+  <rect x="268" y="136" width="108" height="110" rx="54" fill="url(#prismDrop)"/>
+  <rect x="136" y="268" width="110" height="108" rx="54" fill="#ffffff" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.72" stroke-width="4"/>
+  <circle cx="191" cy="322" r="22" fill="#ffffff" fill-opacity="0.92"/>
+  <rect x="268" y="268" width="108" height="108" rx="34" fill="url(#lensCore)"/>
+  <path d="M300 302h44M300 324h44M300 346h28" stroke="#0a58ca" stroke-width="11" stroke-linecap="round" stroke-opacity="0.78"/>
 </svg>

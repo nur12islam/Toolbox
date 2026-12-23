@@ -1,38 +1,55 @@
 import { useState } from 'react'
+import { ArrowLeftRight, Check, Copy } from 'lucide-react'
 import { convertUnit, getUnitGroupLabel, getUnits, unitGroupNames } from '../core/logic'
 
-function UnitConverterTool() {
+export default function UnitConverterTool() {
   const [group, setGroup] = useState('Length')
   const [value, setValue] = useState('1')
-  const options = getUnits(group)
-  const [from, setFrom] = useState(options[0]),
-    [to, setTo] = useState(options[1])
-  const units = options
+  const units = getUnits(group)
+  const [from, setFrom] = useState(units[0])
+  const [to, setTo] = useState(units[1])
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'err'>('idle')
+
   const result =
-    Number.isFinite(Number(value)) && value !== ''
+    Number.isFinite(Number(value)) && value.trim() !== ''
       ? convertUnit(Number(value), from, to, group)
       : NaN
+
   const formatted = Number.isFinite(result)
     ? new Intl.NumberFormat(undefined, { maximumSignificantDigits: 10 }).format(result)
     : '—'
+
   const changeGroup = (next: string) => {
     setGroup(next)
     const nextUnits = getUnits(next)
     setFrom(nextUnits[0])
-    setTo(nextUnits[1])
+    setTo(nextUnits[1] || nextUnits[0])
   }
+
+  const copyResult = async () => {
+    try {
+      await navigator.clipboard.writeText(String(result))
+      setCopied('ok')
+    } catch {
+      setCopied('err')
+    }
+    window.setTimeout(() => setCopied('idle'), 1600)
+  }
+
   return (
     <div className="single-tool unit-tool">
-      <label className="field">
-        Measurement
-        <select value={group} onChange={(event) => changeGroup(event.target.value)}>
-          {unitGroupNames.map((key) => (
-            <option key={key} value={key}>
-              {getUnitGroupLabel(key)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="preset-pills" role="group" aria-label="Measurement category">
+        {unitGroupNames.map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`rg-btn rg-btn-sm ${group === key ? 'rg-btn-prominent' : 'rg-btn-clear'}`}
+            onClick={() => changeGroup(key)}
+          >
+            {getUnitGroupLabel(key)}
+          </button>
+        ))}
+      </div>
       <label className="field">
         Value
         <input
@@ -67,27 +84,28 @@ function UnitConverterTool() {
       </div>
       <div className="signature-actions">
         <button
+          type="button"
           className="btn secondary"
           onClick={() => {
             setFrom(to)
             setTo(from)
           }}
         >
-          Swap units
+          <ArrowLeftRight size={15} /> Swap units
         </button>
         <button
+          type="button"
           className="btn primary"
           disabled={!Number.isFinite(result)}
-          onClick={() => navigator.clipboard.writeText(String(result))}
+          onClick={copyResult}
         >
-          Copy result
+          {copied === 'ok' ? <Check size={16} /> : <Copy size={16} />}
+          {copied === 'ok' ? 'Copied!' : copied === 'err' ? 'Copy failed' : 'Copy result'}
         </button>
       </div>
       <p className="hint">
-        Conversions use standard metric and customary unit definitions. Data units include decimal
-        (KB) and binary (KiB) sizes.
+        Standard metric, customary, decimal (KB), and binary (KiB) unit definitions.
       </p>
     </div>
   )
 }
-export default UnitConverterTool

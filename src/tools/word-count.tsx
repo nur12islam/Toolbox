@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { Check, Copy, RotateCcw } from 'lucide-react'
 import { countText } from '../core/logic'
 
 export default function WordCounterTool() {
   const [text, setText] = useState('')
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'err'>('idle')
   const stats = countText(text)
   const metrics = [
     ['Words', stats.words],
@@ -13,16 +14,27 @@ export default function WordCounterTool() {
     ['Paragraphs', stats.paragraphs],
     ['Reading time', stats.minutes ? `${stats.minutes} min` : '—'],
   ]
+
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied('ok')
+    } catch {
+      setCopied('err')
+    }
+    window.setTimeout(() => setCopied('idle'), 1600)
+  }
+
   return (
     <div className="single-tool">
       <label className="field">
         Paste or type your text
         <textarea
           className="word-input"
-          rows={12}
+          rows={10}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Start typing or paste text here…"
+          placeholder="Start typing or paste your draft here…"
         />
       </label>
       <div className="word-metrics">
@@ -34,21 +46,40 @@ export default function WordCounterTool() {
         ))}
       </div>
       <div className="signature-actions">
-        <button className="btn secondary" disabled={!text} onClick={() => setText('')}>
+        <button type="button" className="btn secondary" disabled={!text} onClick={() => setText('')}>
           <RotateCcw size={16} />
-          Clear text
+          Clear
+        </button>
+        <button type="button" className="btn primary" disabled={!text} onClick={copyText}>
+          {copied === 'ok' ? <Check size={16} /> : <Copy size={16} />}
+          {copied === 'ok' ? 'Copied!' : copied === 'err' ? 'Copy failed' : 'Copy text'}
         </button>
         <button
-          className="btn primary"
+          type="button"
+          className="btn secondary"
           disabled={!text}
-          onClick={() => navigator.clipboard.writeText(text)}
+          onClick={() => setText((t) => t.toUpperCase())}
         >
-          Copy text
+          UPPER
+        </button>
+        <button
+          type="button"
+          className="btn secondary"
+          disabled={!text}
+          onClick={() => setText((t) => t.toLowerCase())}
+        >
+          lower
+        </button>
+        <button
+          type="button"
+          className="btn secondary"
+          disabled={!text}
+          onClick={() => setText((t) => t.replace(/[ \t]+/g, ' ').trim())}
+        >
+          Trim spaces
         </button>
       </div>
-      <p className="hint">
-        Reading time is estimated at 200 words per minute. Your text stays in this browser tab.
-      </p>
+      <p className="hint">Reading time is estimated at 200 words per minute. Runs locally.</p>
     </div>
   )
 }

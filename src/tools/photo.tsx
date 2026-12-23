@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Cropper, { type Area } from 'react-easy-crop'
 import 'react-easy-crop/react-easy-crop.css'
 import presets from '../data/presets.json'
-import { Check, Download, RotateCcw } from 'lucide-react'
+import { Check, Download, FlipHorizontal2, RotateCw } from 'lucide-react'
 import { Upload, useImageFile, saveBlob } from '../core/media'
 import { findQualityForTarget } from '../core/logic'
 
@@ -77,7 +77,7 @@ export default function PhotoTool() {
   const [enhanceSignature, setEnhanceSignature] = useState(false)
   const [threshold, setThreshold] = useState(165)
   const [resultUrl, setResultUrl] = useState('')
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<{ kind: 'ok' | 'err' | 'warn'; text: string } | null>(null)
 
   useEffect(
     () => () => {
@@ -86,7 +86,10 @@ export default function PhotoTool() {
     [resultUrl],
   )
 
-  const aspect = useMemo(() => width / Math.max(height, 1), [width, height])
+  const safeWidth = Math.max(1, Number.isFinite(width) ? Math.round(width) : 1)
+  const safeHeight = Math.max(1, Number.isFinite(height) ? Math.round(height) : 1)
+  const aspect = useMemo(() => safeWidth / safeHeight, [safeWidth, safeHeight])
+
   const selectPreset = (name: string) => {
     setPresetName(name)
     const selected = photoPresets.find((preset) => preset.name === name)
@@ -107,8 +110,12 @@ export default function PhotoTool() {
     canvas.height = Math.max(1, targetHeight)
     const context = canvas.getContext('2d')
     if (!context) throw new Error('Canvas is unavailable in this browser.')
-    context.fillStyle = whiteBackground ? '#ffffff' : 'transparent'
-    context.fillRect(0, 0, canvas.width, canvas.height)
+    if (whiteBackground || format === 'image/jpeg') {
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+    } else {
+      context.clearRect(0, 0, canvas.width, canvas.height)
+    }
     context.filter = `brightness(${brightness}%) contrast(${contrast}%)`
     context.drawImage(
       rotated,
@@ -142,22 +149,24 @@ export default function PhotoTool() {
 
   const exportImage = async () => {
     if (!file || !cropPixels) return
-    setMessage('Preparing an optimized copy…')
+    const safeMin = Math.max(1, Number.isFinite(minKB) ? minKB : 1)
+    const safeMax = Math.max(safeMin, Number.isFinite(maxKB) ? maxKB : safeMin)
+    setStatus({ kind: 'ok', text: 'Preparing an optimized copy…' })
     try {
-      let outputWidth = Math.max(1, Math.round(width))
-      let outputHeight = Math.max(1, Math.round(height))
+      let outputWidth = safeWidth
+      let outputHeight = safeHeight
       let canvas = await buildCanvas(outputWidth, outputHeight)
       let qualityResult = await findQualityForTarget(
         async (candidate) => (await canvasBlob(canvas, format, candidate)).size,
-        minKB,
-        maxKB,
+        safeMin,
+        safeMax,
         12,
         quality,
       )
       let output = await canvasBlob(canvas, format, qualityResult.quality)
       for (
         let attempt = 0;
-        !qualityResult.withinTarget && output.size > maxKB * 1024 && attempt < 8;
+        !qualityResult.withinTarget && output.size > safeMax * 1024 && attempt < 8;
         attempt += 1
       ) {
         outputWidth = Math.max(1, Math.round(outputWidth * 0.94))
@@ -165,8 +174,8 @@ export default function PhotoTool() {
         canvas = await buildCanvas(outputWidth, outputHeight)
         qualityResult = await findQualityForTarget(
           async (candidate) => (await canvasBlob(canvas, format, candidate)).size,
-          minKB,
-          maxKB,
+          safeMin,
+          safeMax,
           12,
           quality,
         )
@@ -181,13 +190,17 @@ export default function PhotoTool() {
         output,
         `photo-${outputWidth}x${outputHeight}.${format === 'image/png' ? 'png' : 'jpg'}`,
       )
-      setMessage(
-        qualityResult.withinTarget
-          ? `Saved ${outputWidth} × ${outputHeight} · ${(output.size / 1024).toFixed(1)} KB (target ${minKB}–${maxKB} KB).`
-          : `Closest result is ${(output.size / 1024).toFixed(1)} KB (target ${minKB}–${maxKB} KB). This target may not be possible for this image.`,
-      )
+      setStatus({
+        kind: qualityResult.withinTarget ? 'ok' : 'warn',
+        text: qualityResult.withinTarget
+          ? `Saved ${outputWidth} × ${outputHeight} · ${(output.size / 1024).toFixed(1)} KB (target ${safeMin}–${safeMax} KB).`
+          : `Closest result is ${(output.size / 1024).toFixed(1)} KB (target ${safeMin}–${safeMax} KB). Try adjusting format or bounds.`,
+      })
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not process this image.')
+      setStatus({
+        kind: 'err',
+        text: error instanceof Error ? error.message : 'Could not process this image.',
+      })
     }
   }
 
@@ -200,8 +213,11 @@ export default function PhotoTool() {
             setFile(files[0])
             setCrop({ x: 0, y: 0 })
             setZoom(1)
+            setRotation(0)
+            setFlipped(false)
+            setCropPixels(null)
             setResultUrl('')
-            setMessage('')
+            setStatus(null)
           }}
         />
         {file && (
@@ -279,9 +295,9 @@ export default function PhotoTool() {
             Maximum quality · {Math.round(quality * 100)}%
             <input
               type="range"
-              min=".4"
+              min="0.4"
               max="1"
-              step=".02"
+              step="0.02"
               value={quality}
               onChange={(event) => setQuality(Number(event.target.value))}
             />
@@ -292,7 +308,7 @@ export default function PhotoTool() {
             type="checkbox"
             checked={whiteBackground}
             onChange={(event) => setWhiteBackground(event.target.checked)}
-          />{' '}
+          />
           Fill background with white
         </label>
         <label className="field">
@@ -320,8 +336,8 @@ export default function PhotoTool() {
             type="checkbox"
             checked={enhanceSignature}
             onChange={(event) => setEnhanceSignature(event.target.checked)}
-          />{' '}
-          Enhance signature and remove paper background
+          />
+          Enhance signature (remove paper background)
         </label>
         {enhanceSignature && (
           <label className="field">
@@ -341,7 +357,7 @@ export default function PhotoTool() {
             type="button"
             onClick={() => setRotation((value) => (value + 90) % 360)}
           >
-            <RotateCcw size={16} />
+            <RotateCw size={15} />
             Rotate
           </button>
           <button
@@ -349,6 +365,7 @@ export default function PhotoTool() {
             type="button"
             onClick={() => setFlipped((value) => !value)}
           >
+            <FlipHorizontal2 size={15} />
             Flip
           </button>
         </div>
@@ -358,29 +375,35 @@ export default function PhotoTool() {
             type="range"
             min="1"
             max="3"
-            step=".05"
+            step="0.05"
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
           />
         </label>
-        <button className="btn primary full" disabled={!src || !cropPixels} onClick={exportImage}>
+        <button
+          type="button"
+          className="btn primary full"
+          disabled={!src || !cropPixels}
+          onClick={exportImage}
+        >
           <Download size={17} /> Export photo
         </button>
-        {message && (
-          <p className="success" role="status">
-            {message}
+        {status && (
+          <p
+            className={
+              status.kind === 'err' ? 'error' : status.kind === 'warn' ? 'warn' : 'success'
+            }
+            role="status"
+          >
+            {status.text}
           </p>
         )}
-        <p className="hint">
-          The size target is best-effort: some image content cannot fit the requested dimensions and
-          file-size range together.
-        </p>
       </div>
       <div className="preview-panel">
         <div className="preview-heading">
-          <span>Crop and preview</span>
+          <span>Crop &amp; preview</span>
           <span className="muted">
-            {src ? `${width} × ${height} px` : 'Your image appears here'}
+            {src ? `${safeWidth} × ${safeHeight} px` : 'Your image appears here'}
           </span>
         </div>
         {src ? (
@@ -398,19 +421,19 @@ export default function PhotoTool() {
           </div>
         ) : (
           <div className="empty-preview">
-            <span>Upload a photo to preview and crop it</span>
+            <span>Upload a photo or signature to crop and fit</span>
           </div>
         )}
         {file && (
           <p className="hint">
-            Original size: {(file.size / 1024).toFixed(1)} KB · Target: {minKB}–{maxKB} KB
+            Original: {(file.size / 1024).toFixed(1)} KB · Target: {minKB}–{maxKB} KB
           </p>
         )}
         {resultUrl && (
           <div className="after-preview">
             <div className="preview-heading">
-              <span>After</span>
-              <span className="muted">{resultUrl ? 'Ready to download' : ''}</span>
+              <span>Exported result</span>
+              <span className="muted">Saved to downloads</span>
             </div>
             <img className="image-preview" src={resultUrl} alt="Processed preview" />
           </div>
