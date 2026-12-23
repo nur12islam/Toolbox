@@ -149,9 +149,12 @@ export default function BackgroundRemoverTool() {
       } else if (msg.type === 'error') {
         setBusy(false)
         setProgress(null)
+        const friendly = /failed to fetch|networkerror/i.test(msg.message || '')
+          ? 'Could not download the local AI model (network or blocker interrupted the one-time fetch from huggingface.co / cdn.jsdelivr.net). Please check your connection, disable ad-blockers for this tab, and retry.'
+          : msg.message || 'Could not remove background locally. Try another image or mode.'
         setStatus({
           kind: 'err',
-          text: msg.message || 'Could not remove background locally. Try another image or mode.',
+          text: friendly,
         })
       }
     }
